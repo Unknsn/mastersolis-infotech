@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mastersolis Infotech</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* small helpers for reveal logic and navbar */
+    html,body{scroll-behavior:smooth;overflow-x:hidden;margin:0;padding:0;}
+    .parallax{background-attachment:fixed;background-size:cover;background-position:center;}
+    .float-on-hover{transition:transform 0.6s cubic-bezier(0.19,1,0.22,1),box-shadow 0.6s;}
+    .float-on-hover:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,0.18);}
+    .glow-point::after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;border-radius:50%;background:rgba(59,130,246,0.55);filter:blur(8px);transform:translate(-50%,-50%);animation:soft-pulse 3s infinite;}
+    @keyframes soft-pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.4);opacity:.3}}
+
+    /* SECTION REVEAL (initially hidden) */
+    .reveal {opacity:0; transform:translateY(40px); pointer-events:none; transition:opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);}
+    .reveal.show {opacity:1; transform:translateY(0); pointer-events:auto;}
+
+    /* main-sections wrapper - we keep it hidden until reveal */
+    #main-sections.revealed .reveal { /* when wrapper marked revealed, we still stagger via JS */ }
+
+    /* Slight navbar shadow only (no big elevation) */
+    #navbar { transition: all .35s ease; background: rgba(255,255,255,0.06); backdrop-filter: blur(6px); }
+    #navbar.scrolled { box-shadow: 0 6px 18px rgba(2,6,23,0.06); }
+
+    /* Mobile menu small styling */
+    #mobile-menu { transition: all .3s ease; }
+
+    /* ensure hero section takes full viewport initially */
+    #home { min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; }
+  </style>
+</head>
+<body>
+  <!-- Particle canvas -->
+  <canvas id="particle-bg" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+
+  <div id="content" class="relative z-10">
+    <!-- NAVBAR (replace with your upgraded version if needed) -->
+    <nav id="navbar" class="fixed top-0 w-full z-50">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center shadow">
+            <span class="text-white text-xl font-bold">M</span>
+          </div>
+          <h1 id="brand" class="text-2xl font-extrabold text-white drop-shadow-md">Mastersolis</h1>
+        </div>
+
+        <ul class="hidden md:flex space-x-8 font-medium">
+          <li><a href="#home" class="nav-link relative text-gray-200 hover:text-blue-400 transition">Home</a></li>
+          <li><a href="#about" class="nav-link relative text-gray-200 hover:text-blue-400 transition">About</a></li>
+          <li><a href="#services" class="nav-link relative text-gray-200 hover:text-blue-400 transition">Services</a></li>
+          <li><a href="#projects" class="nav-link relative text-gray-200 hover:text-blue-400 transition">Projects</a></li>
+          <li><a href="#ai-chat" class="nav-link relative text-gray-200 hover:text-blue-400 transition">AI Chat</a></li>
+          <li><a href="#contact" class="nav-link relative text-gray-200 hover:text-blue-400 transition">Contact</a></li>
+        </ul>
+
+        <button id="menu-btn" class="md:hidden bg-gradient-to-tr from-blue-600 to-indigo-500 text-white px-4 py-2 rounded-lg shadow">
+          ☰
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden flex-col space-y-3 p-4 text-center bg-slate-900/80 text-white">
+        <a href="#home" class="block">Home</a>
+        <a href="#about" class="block">About</a>
+        <a href="#services" class="block">Services</a>
+        <a href="#projects" class="block">Projects</a>
+        <a href="#ai-chat" class="block">AI Chat</a>
+        <a href="#contact" class="block">Contact</a>
+      </div>
+    </nav>
+
+    <!-- HERO - always visible -->
+    <section id="home" class="parallax bg-[url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=80')] text-white relative">
+      <div class="absolute inset-0 bg-black/45"></div>
+      <div class="relative z-10 max-w-3xl mx-auto px-6 py-32 text-center">
+        <h1 class="text-5xl md:text-6xl font-bold glow-point relative mb-6">Empowering <span class="text-blue-400">Innovation</span> with AI</h1>
+        <p class="text-lg md:text-xl text-gray-200 mb-8">Mastersolis Infotech builds intelligent web experiences that blend creativity and technology.</p>
+        <!-- DISCOVER button triggers reveal -->
+        <button id="discover-btn" class="bg-blue-600 text-white px-10 py-4 rounded-2xl shadow-lg hover:bg-blue-700 float-on-hover">Discover</button>
+      </div>
+    </section>
+
+    <!-- MAIN SECTIONS: initially hidden - will be revealed after user clicks Discover -->
+    <div id="main-sections" class="relative z-10" aria-hidden="true">
+      <!-- ABOUT -->
+      <section id="about" class="reveal section-space bg-white text-center">
+        <div class="max-w-5xl mx-auto px-6 space-y-10">
+          <h2 class="text-4xl font-bold text-blue-700">About Us</h2>
+          <p class="text-gray-600 text-lg leading-relaxed">We empower businesses with AI-driven innovation and intelligent automation. Our team builds scalable digital ecosystems that adapt to future challenges and unlock creative potential.</p>
+        </div>
+      </section>
+
+      <!-- SERVICES -->
+      <section id="services" class="reveal section-space parallax bg-[url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=2000&q=80')] bg-center bg-cover text-white text-center">
+        <div class="absolute inset-0 bg-blue-900/70"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 space-y-10">
+          <h2 class="text-4xl font-bold">Our Services</h2>
+          <div class="grid md:grid-cols-3 gap-10">
+            <div class="bg-white/10 p-8 rounded-2xl float-on-hover">
+              <h3 class="text-2xl font-semibold mb-3">AI Web Development</h3>
+              <p>Responsive, automated websites infused with intelligent systems.</p>
+            </div>
+            <div class="bg-white/10 p-8 rounded-2xl float-on-hover">
+              <h3 class="text-2xl font-semibold mb-3">Cloud Infrastructure</h3>
+              <p>Future-ready cloud deployments with smart scalability and reliability.</p>
+            </div>
+            <div class="bg-white/10 p-8 rounded-2xl float-on-hover">
+              <h3 class="text-2xl font-semibold mb-3">AI Integration</h3>
+              <p>Integrate deep-learning models into real-world workflows and analytics.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="reveal section-space bg-white text-center">
+        <div class="max-w-7xl mx-auto px-6 space-y-12">
+          <h2 class="text-4xl font-bold text-blue-700">Our Projects</h2>
+          <div class="grid md:grid-cols-3 gap-10">
+            <div class="bg-white rounded-2xl p-8 shadow-lg float-on-hover">
+              <img src="https://placehold.co/400x250/blue/white?text=AI+Dashboard" class="rounded-lg mb-6 w-full">
+              <h3 class="text-2xl font-semibold text-blue-600 mb-2">AI Dashboard</h3>
+              <p class="text-gray-600">Interactive AI-powered analytics for real-time business intelligence.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-8 shadow-lg float-on-hover">
+              <img src="https://placehold.co/400x250/indigo/white?text=Chatbot+App" class="rounded-lg mb-6 w-full">
+              <h3 class="text-2xl font-semibold text-blue-600 mb-2">AI Chat Assistant</h3>
+              <p class="text-gray-600">Conversational platform built for smart, adaptive customer engagement.</p>
+            </div>
+            <div class="bg-white rounded-2xl p-8 shadow-lg float-on-hover">
+              <img src="https://placehold.co/400x250/skyblue/white?text=E-Commerce+AI" class="rounded-lg mb-6 w-full">
+              <h3 class="text-2xl font-semibold text-blue-600 mb-2">E-Commerce AI</h3>
+              <p class="text-gray-600">Personalized product recommendations powered by machine learning.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI CHAT -->
+      <section id="ai-chat" class="reveal section-space parallax bg-[url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=2000&q=80')] text-white relative">
+        <div class="absolute inset-0 bg-blue-900/80"></div>
+        <div class="max-w-4xl mx-auto px-6 text-center relative z-10 space-y-8">
+          <h2 class="text-4xl font-bold">AI Chat Assistant</h2>
+          <p class="text-blue-100">Talk to our AI assistant to explore ideas, solutions, and innovations.</p>
+          <div class="bg-white/10 p-6 rounded-2xl backdrop-blur-lg">
+            <div id="chat-box" class="h-64 overflow-y-auto text-left p-4 bg-white/5 rounded-xl mb-4 border border-white/20"></div>
+            <div class="flex space-x-2">
+              <input id="user-input" type="text" placeholder="Type your message..." class="flex-1 p-3 rounded-lg bg-white/20 text-white placeholder-blue-200 focus:outline-none" />
+              <button id="send-btn" class="bg-blue-500 px-5 py-2 rounded-lg hover:bg-blue-600 transition">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section id="contact" class="reveal section-space bg-white text-center">
+        <div class="max-w-4xl mx-auto px-6 space-y-10">
+          <h2 class="text-4xl font-bold text-blue-700">Contact Us</h2>
+          <p class="text-gray-600">Ready to build something extraordinary with us?</p>
+          <form class="max-w-xl mx-auto space-y-4">
+            <input type="text" placeholder="Your Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            <input type="email" placeholder="Your Email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+            <textarea placeholder="Your Message" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+            <button class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 float-on-hover">Send Message</button>
+          </form>
+        </div>
+      </section>
+
+      <footer class="py-10 bg-gray-100 border-t border-gray-200 text-center text-gray-500">© 2025 Mastersolis Infotech. All Rights Reserved.</footer>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
